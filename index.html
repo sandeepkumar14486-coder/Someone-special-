@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Happy Birthday Celebration</title>
+  <style>
+    body {
+      margin: 0;
+      background: black;
+      overflow: hidden;
+      text-align: center;
+    }
+    h1 {
+      color: hotpink;
+      font-size: 60px;
+      text-shadow: 0 0 20px magenta;
+      animation: glow 2s infinite alternate;
+      position: relative;
+      z-index: 2;
+    }
+    @keyframes glow {
+      from { text-shadow: 0 0 10px pink; }
+      to { text-shadow: 0 0 30px magenta; }
+    }
+    canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+    }
+    .heart {
+      position: absolute;
+      font-size: 30px;
+      color: red;
+      animation: float 6s linear infinite;
+    }
+    @keyframes float {
+      0% { transform: translateY(100vh) scale(0.5); opacity: 0; }
+      50% { opacity: 1; }
+      100% { transform: translateY(-10vh) scale(1.2); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <h1>🎂 Happy Birthday! 🎉</h1>
+  <canvas id="fireworks"></canvas>
+
+  <script>
+    // Fireworks
+    const canvas = document.getElementById('fireworks');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    function random(min, max) {
+      return Math.random() * (max - min) + min;
+    }
+
+    class Firework {
+      constructor() {
+        this.x = random(0, canvas.width);
+        this.y = canvas.height;
+        this.targetY = random(canvas.height / 4, canvas.height / 2);
+        this.color = `hsl(${random(0, 360)}, 100%, 60%)`;
+        this.particles = [];
+      }
+      update() {
+        this.y -= 5;
+        if (this.y <= this.targetY) {
+          for (let i = 0; i < 100; i++) {
+            this.particles.push(new Particle(this.x, this.y, this.color));
+          }
+          this.y = canvas.height;
+        }
+      }
+      draw() {
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, 3, 0, Math.PI * 2);
+        ctx.fillStyle = this.color;
+        ctx.fill();
+      }
+    }
+
+    class Particle {
+      constructor(x, y, color) {
+        this.x = x;
+        this.y = y;
+        this.color = color;
+        this.radius = random(1, 3);
+        this.speedX = random(-5, 5);
+        this.speedY = random(-5, 5);
+        this.alpha = 1;
+      }
+      update() {
+        this.x += this.speedX;
+        this.y += this.speedY;
+        this.alpha -= 0.02;
+      }
+      draw() {
+        ctx.globalAlpha = this.alpha;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+        ctx.fillStyle = this.color;
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    const fireworks = [];
+    function animate() {
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.2)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      if (Math.random() < 0.05) fireworks.push(new Firework());
+      fireworks.forEach((fw, i) => {
+        fw.update();
+        fw.draw();
+        fw.particles.forEach(p => {
+          p.update();
+          p.draw();
+        });
+      });
+      requestAnimationFrame(animate);
+    }
+    animate();
+
+    // Floating Hearts
+    function createHeart() {
+      const heart = document.createElement('div');
+      heart.classList.add('heart');
+      heart.textContent = ['❤️','💖','💕'][Math.floor(Math.random()*3)];
+      heart.style.left = Math.random() * window.innerWidth + 'px';
+      heart.style.animationDuration = (Math.random() * 3 + 3) + 's';
+      document.body.appendChild(heart);
+      setTimeout(() => heart.remove(), 6000);
+    }
+    setInterval(createHeart, 400);
+  </script>
+</body>
+</html>
